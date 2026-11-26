@@ -254,6 +254,41 @@ svg text{font-family:var(--body)}
 @media (prefers-reduced-motion:no-preference){.leg{transition:stroke-width .15s}.bar span{transition:width .3s}}
 @media (prefers-reduced-motion:reduce){.line{scroll-behavior:auto}}
 .pwgate{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--ink) 55%,transparent);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-left,0px))}.pwbox{background:var(--surface);color:var(--ink);border-radius:var(--r,14px);padding:24px;width:min(380px,100%);display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.35)}.pwbox h2{font-family:var(--display);font-weight:800;font-size:2rem;text-transform:uppercase;margin:0;line-height:1}.pwbox input{font:16px var(--body);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}.pwbox .lb{font-size:12px;font-weight:700;color:var(--muted)}
+
+/* ---------- presupuesto ---------- */
+.budget{display:flex;flex-direction:column;gap:14px}
+.bsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.bsum>div{background:var(--surface);padding:12px 16px;min-width:0}
+.bsum .l{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.bsum .v{font:600 1.45rem var(--mono);font-variant-numeric:tabular-nums}
+.bsum .n{font-size:12px;color:var(--muted)}
+.bsum .ok .v{color:var(--ok)} .bsum .due .v{color:var(--warn)}
+.bsec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-width:0}
+.bsec>header{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;padding:14px 16px 10px;flex-wrap:wrap}
+.bsec h3{font-family:var(--display);font-weight:800;font-size:1.35rem;text-transform:uppercase;margin:0}
+.bsec .tot{font:600 14px var(--mono);font-variant-numeric:tabular-nums}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 14px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
+.bl{display:flex;flex-direction:column;min-width:0}
+.bl strong{overflow-wrap:anywhere}
+.bamt{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.bamt .real,.bother .real{width:100px;font-size:15px;padding:7px 8px}
+.bpay{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.bpay input{accent-color:var(--ok);width:18px;height:18px;margin:0}
+.bpay.on{color:var(--ok);font-weight:700}
+.bother{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.1fr) auto auto auto auto;grid-template-areas:"c y a p k d";gap:8px 10px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
+.bother .bc{grid-area:c}.bother .by{grid-area:y}.bother .ba{grid-area:a}.bother .bp{grid-area:p}.bother .bk{grid-area:k}.bother .bd{grid-area:d}
+.bother input[type="text"],.bother select{font:14px var(--body);padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);min-width:0;width:100%}
+.bother .bp{width:auto}
+.badd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.bempty{padding:4px 16px 12px;color:var(--muted);font-size:13px;margin:0}
+.tdet{display:flex;flex-direction:column;gap:12px}
+.tdet>summary{cursor:pointer;font-weight:700;color:var(--air);padding:6px 0}
+.tdet[open]>summary{margin-bottom:10px}
+@media (max-width:640px){
+  .bsum{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brow{grid-template-columns:minmax(0,1fr) auto}.brow .bl{grid-column:1/-1}
+  .bother{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"c c d" "y y y" "a p k"}
+}
 </style></head><body><div class="wrap">
   <header class="hero">
     <div>
@@ -316,6 +351,8 @@ svg text{font-family:var(--body)}
   </section>
 
   <section class="pane" id="pane-costos" data-pane="costos" role="tabpanel" aria-labelledby="tab-costos" hidden="">
+    <div class="budget" id="budget"><p class="hint">Cargando el presupuesto…</p></div>
+    <details class="tdet"><summary>Ver rangos de precios (barato · típico · caro)</summary>
     <div class="tablebox" aria-label="Alojamiento por ciudad">
       <h3 class="tbl">Alojamiento</h3>
       <table>
@@ -332,9 +369,10 @@ svg text{font-family:var(--body)}
         <tfoot><tr><td></td><td colspan="3">Total por persona</td><td class="num" id="t-lo"></td><td class="num" id="t-mid"></td><td class="num" id="t-hi"></td><td class="num" id="t-real"></td><td></td></tr></tfoot>
       </table>
     </div>
+    </details>
     <div class="notes">
       <div><strong>Cómo leer los precios.</strong> "Verificado" son rangos publicados por buscadores u operadores (consultados el 14 oct 2026), no tarifas de tus fechas. "Estimado" son rangos armados a partir del precio mínimo publicado. Los montos en dólares se pasaron a euros de forma aproximada.</div>
-      <div>Las fechas de cada ciudad se calculan solas a partir de la llegada y las noches de cada parada: si cambiás noches o el orden, todo se corre. No incluye comida ni entradas.</div>
+      <div>Las fechas de cada ciudad se calculan solas a partir de la llegada y las noches de cada parada: si cambiás noches o el orden, todo se corre. Comidas, entradas y excursiones se cargan en "Otros gastos".</div>
     </div>
   </section>
 
@@ -480,7 +518,8 @@ function transportCalc(p){p=p||plan;const st=p.stops||[];let t=0,miss=0,real=0,c
   st.forEach((s,i)=>{(s.extras||[]).forEach(x=>{count++;if(x.real!=null)real++;const v=priceOf(x);if(v==null)miss++;else t+=+v});
     const n=st[i+1];if(n){count++;const d=(p.legs||{})[legKey(s.id,n.id)]||{};if(d.real!=null)real++;const v=priceOf(d);if(v==null)miss++;else t+=+v}});
   return{t,miss,real,count}}
-function perPerson(p){p=p||plan;const T=transportCalc(p),L=lodgeCalc(p);return{T,L,pp:T.t+L.tot/paxOf(p)}}
+function otherCalc(p){p=p||plan;const pax=paxOf(p);let pp=0,paid=0;(p.costs||[]).forEach(c=>{const a=+c.amount||0,v=c.per==="grupo"?a/pax:a;pp+=v;if(c.paid)paid+=v});return{pp,paid,n:(p.costs||[]).length}}
+function perPerson(p){p=p||plan;const T=transportCalc(p),L=lodgeCalc(p),O=otherCalc(p);return{T,L,O,pp:T.t+L.tot/paxOf(p)+O.pp}}
 const label=it=>it.kind==="extra"?`${it.from.name} · ${it.data.label||"Gasto"}`:`${it.from.name} → ${it.to.name}`;
 
 /* ---------- guardado ---------- */
@@ -967,7 +1006,7 @@ function renderKpis(){
   $("k-lodge").textContent=eur(L.tot);
   $("k-lodge-n").textContent=`por habitación · ${pax>1?`compartida entre ${pax}`:"1 persona"}${L.miss?` · ${L.miss} ciudad${L.miss>1?"es":""} sin precio`:""}`;
   $("k-pp").textContent=eur(pp);
-  $("k-pp-n").textContent=`transporte + alojamiento${pax>1?` (alojamiento dividido entre ${pax})`:""}${T.miss||L.miss?" · incompleto":""}`;
+  $("k-pp-n").textContent=`transporte + alojamiento + otros${pax>1?` (alojamiento dividido entre ${pax})`:""}${T.miss||L.miss?" · incompleto":""}`;
   $("k-real").textContent=`${nr} de ${its.length} tramos con precio real`;
   const all=plan.stops.flatMap(s=>s.res||[]);$("k-res").textContent=`${all.filter(r=>r.done).length} / ${all.length}`;
   const n=totalNights(),t=targetNights();
@@ -976,7 +1015,7 @@ function renderKpis(){
   $("k-nights-n").textContent=t==null?"sin fecha de regreso":n===t?"cierra con tu vuelo":n>t?`te sobran ${n-t} noche${n-t>1?"s":""}`:`faltan ${t-n} noche${t-n>1?"s":""}`;
   const b=$("banner");
   if(t!=null&&n!==t){const end=fmt(addDays(plan.start,n));b.hidden=false;b.textContent=`Con estas noches el viaje termina el ${end}, pero tu vuelo de regreso es el ${fmt(new Date(D(plan.end)))}. Ajustá las noches de alguna parada.`}else b.hidden=true;
-  renderExtras();
+  renderExtras();renderBudget();
 }
 function renderHeader(){
   const st=plan.stops;
@@ -1078,6 +1117,81 @@ function renderTodo(){
     if(!editing&&sel&&sel.type==="stop"&&sel.id===s.id)renderPanel()}));
   box.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>{select({type:"stop",id:b.dataset.goto});window.scrollTo({top:$("pane-viaje").offsetTop-70,behavior:"smooth"})}));
   if(fid){const f=$(fid);if(f)f.focus()}
+}
+
+/* ---------- presupuesto editable ---------- */
+const isPaid=d=>d&&d.paid!=null?!!d.paid:/^Comprado/i.test((d&&d.note)||"");
+const r2=v=>Math.round(v*100)/100;
+const COST_PRESETS=["Entradas","Comida","Excursión","Transporte local","Seguro de viaje","Chip o eSIM"];
+let confirmCost=null;
+function budgetNums(){
+  const pax=paxOf(),{T,L,O,pp}=perPerson();let paid=0;
+  items().forEach(it=>{if(isPaid(it.data)){const v=priceOf(it.data);if(v!=null)paid+=+v}});
+  plan.stops.forEach(s=>{const v=nightOf(s),n=+s.nights||0;if(lodgingOf(s).paid&&v!=null)paid+=v*n/pax});
+  paid+=O.paid;
+  return{pax,T,L,O,pp,paid,due:Math.max(0,pp-paid)};
+}
+function fillBudgetNums(box,N){
+  const set=(k,t)=>{const e=box.querySelector(`[data-b="${k}"]`);if(e)e.textContent=t};
+  set("pp",eur(N.pp));set("grp",eur(N.pp*N.pax));set("grp-n",`entre los ${N.pax}`);set("paid",eur(N.paid));set("due",eur(N.due));
+  set("t",`${eur(N.T.t)} c/u`);set("l",`${eur(N.L.tot)} en total · ${eur(N.L.tot/N.pax)} c/u`);set("o",`${eur(N.O.pp)} c/u`);
+}
+function renderBudget(){
+  const box=$("budget");if(!box||!plan)return;
+  const N=budgetNums(),ae=document.activeElement;
+  if(ae&&box.contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)&&ae.type!=="checkbox"){fillBudgetNums(box,N);return}
+  const dis=canWrite?"":"disabled",its=items(),dates=stopDates();
+  const est=d=>{const v=d[scen]??d.mid??d.lo;return v!=null?"≈ "+eur(v):"€"};
+  box.innerHTML=`
+   <div class="bsum" aria-label="Resumen del presupuesto">
+     <div><div class="l">Por persona</div><div class="v" data-b="pp"></div><div class="n">todo sumado</div></div>
+     <div><div class="l">Todo el grupo</div><div class="v" data-b="grp"></div><div class="n" data-b="grp-n"></div></div>
+     <div class="ok"><div class="l">Ya pagado</div><div class="v" data-b="paid"></div><div class="n">por persona</div></div>
+     <div class="due"><div class="l">Falta pagar</div><div class="v" data-b="due"></div><div class="n">por persona</div></div>
+   </div>
+   <section class="bsec"><header><h3>Transporte</h3><span class="tot" data-b="t"></span></header>
+     ${its.map((it,i)=>{const d=it.data,p=isPaid(d);return`<div class="brow">
+       <div class="bl"><strong>${esc(label(it))}</strong><span class="src">${esc(it.date)}${d.via?" · "+esc(d.via):""}</span></div>
+       <label class="bpay${p?" on":""}"><input type="checkbox" id="bt-p${i}" data-tpaid="${esc(it.key)}" ${p?"checked":""} ${dis}>Pagado</label>
+       <div class="bamt"><input class="real" id="bt-a${i}" data-tamt="${esc(it.key)}" inputmode="decimal" placeholder="${est(d)}" value="${d.real??""}" ${dis} aria-label="Precio por persona de ${esc(label(it))}"><span class="src">c/u</span></div></div>`}).join("")||`<p class="bempty">Todavía no hay tramos.</p>`}
+   </section>
+   <section class="bsec"><header><h3>Alojamiento</h3><span class="tot" data-b="l"></span></header>
+     ${plan.stops.map((s,i)=>{const n=+s.nights||0;if(!n)return"";const L=lodgingOf(s),v=nightOf(s),p=!!L.paid,e=L[scen]??L.mid;return`<div class="brow">
+       <div class="bl"><strong>${esc(s.name)}</strong><span class="src">${dates[i].from} – ${dates[i].to} · ${n} noche${n>1?"s":""}${v!=null?` · ${eur(v*n/N.pax)} c/u`:""}</span></div>
+       <label class="bpay${p?" on":""}"><input type="checkbox" id="bl-p${i}" data-lpaid="${esc(s.id)}" ${p?"checked":""} ${dis}>Pagado</label>
+       <div class="bamt"><input class="real" id="bl-a${i}" data-lamt="${esc(s.id)}" inputmode="decimal" placeholder="${e!=null?"≈ "+eur(e*n):"€"}" value="${L.real!=null?r2(L.real*n):""}" ${dis} aria-label="Total de la estadía en ${esc(s.name)}"><span class="src">total</span></div></div>`}).join("")}
+   </section>
+   <section class="bsec"><header><h3>Otros gastos</h3><span class="tot" data-b="o"></span></header>
+     ${(plan.costs||[]).length?"":`<p class="bempty">Sumá entradas, comidas, excursiones o lo que quieras. Si ponés "total grupo", se divide entre los ${N.pax}.</p>`}
+     ${(plan.costs||[]).map((c,i)=>`<div class="bother" data-cid="${esc(c.id)}">
+       <input class="bc" type="text" id="bo-c${i}" data-cf="label" value="${esc(c.label||"")}" placeholder="Qué es (ej.: entradas Coliseo)" ${dis} aria-label="Concepto">
+       <select class="by" id="bo-y${i}" data-cf="city" ${dis} aria-label="Ciudad"><option value="">Todo el viaje</option>${plan.stops.map(s=>`<option value="${esc(s.id)}" ${c.city===s.id?"selected":""}>${esc(s.name)}</option>`).join("")}</select>
+       <input class="real ba" id="bo-a${i}" data-cf="amount" inputmode="decimal" placeholder="€" value="${c.amount??""}" ${dis} aria-label="Monto">
+       <select class="bp" id="bo-p${i}" data-cf="per" ${dis} aria-label="Cómo se cuenta"><option value="pp" ${c.per!=="grupo"?"selected":""}>c/u</option><option value="grupo" ${c.per==="grupo"?"selected":""}>total grupo</option></select>
+       <label class="bpay bk${c.paid?" on":""}"><input type="checkbox" id="bo-k${i}" data-cf="paid" ${c.paid?"checked":""} ${dis}>Pagado</label>
+       ${canWrite?`<button class="btn sm bd" type="button" data-cdel="${esc(c.id)}" aria-label="Borrar gasto">${confirmCost===c.id?"¿Borrar?":"×"}</button>`:""}
+     </div>`).join("")}
+     ${canWrite?`<div class="badd"><button class="btn sm primary" type="button" data-cadd="">+ Agregar gasto</button>${COST_PRESETS.map(t=>`<button class="btn sm" type="button" data-cadd="${esc(t)}">${esc(t)}</button>`).join("")}</div>`:""}
+   </section>`;
+  fillBudgetNums(box,N);
+  const itemBy=k=>items().find(x=>x.key===k);
+  box.querySelectorAll("[data-tamt]").forEach(inp=>inp.addEventListener("input",e=>{const it=itemBy(e.target.dataset.tamt);if(it)setReal(it,e.target.value)}));
+  box.querySelectorAll("[data-tpaid]").forEach(cb=>cb.addEventListener("change",e=>{const it=itemBy(e.target.dataset.tpaid);if(!it)return;
+    const d=JSON.parse(JSON.stringify(it.data));d.paid=e.target.checked;writeItem(it,d);save(d.paid?"Marcado como pagado":"Marcado como no pagado");renderKpis()}));
+  box.querySelectorAll("[data-lamt]").forEach(inp=>inp.addEventListener("input",e=>{const s=plan.stops.find(x=>x.id===e.target.dataset.lamt),n=+(s&&s.nights)||0;if(!s||!n)return;
+    const t=num(e.target.value);setLodgeReal(s,t==null?"":String(r2(t/n)))}));
+  box.querySelectorAll("[data-lpaid]").forEach(cb=>cb.addEventListener("change",e=>{const s=plan.stops.find(x=>x.id===e.target.dataset.lpaid);if(!s)return;
+    const L=JSON.parse(JSON.stringify(lodgingOf(s)));L.paid=e.target.checked;s.lodging=L;save(L.paid?"Marcado como pagado":"Marcado como no pagado");renderKpis()}));
+  box.querySelectorAll("[data-cf]").forEach(inp=>{const ev=inp.type==="checkbox"||inp.tagName==="SELECT"?"change":"input";inp.addEventListener(ev,e=>{
+    const id=e.target.closest("[data-cid]").dataset.cid,c=(plan.costs||[]).find(x=>x.id===id);if(!c)return;const f=e.target.dataset.cf;
+    if(f==="paid")c.paid=e.target.checked;else if(f==="amount")c.amount=num(e.target.value);else c[f]=e.target.value;
+    if(ev==="change"){save("Guardado");renderKpis()}else{debounce("cost:"+id,()=>save());renderKpis()}})});
+  box.querySelectorAll("[data-cadd]").forEach(b=>b.addEventListener("click",()=>{
+    const c={id:uid("c"),label:b.dataset.cadd,city:"",amount:null,per:"pp",paid:false};(plan.costs=plan.costs||[]).push(c);confirmCost=null;save();renderBudget();
+    const k=plan.costs.length-1,t=$(b.dataset.cadd?"bo-a"+k:"bo-c"+k);if(t)t.focus()}));
+  box.querySelectorAll("[data-cdel]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.cdel;
+    if(confirmCost!==id){confirmCost=id;renderBudget();return}
+    plan.costs=(plan.costs||[]).filter(x=>x.id!==id);confirmCost=null;save("Gasto borrado");renderKpis()}));
 }
 function renderAll(){if(!plan)return;renderHeader();renderRoutes();drawMap();renderPanel();renderTable();renderLodge();renderKpis()}
 $("in-pax").addEventListener("change",e=>{plan.pax=+e.target.value;save("Guardado");renderAll()});
